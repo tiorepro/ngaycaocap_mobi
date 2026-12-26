@@ -167,6 +167,7 @@ dialog.day2{height:100dvh;max-height:none;border-radius:0}
 .trangh{font-size:24px;font-weight:800;margin:18px 0 4px;line-height:1.2}
 .muclu{display:flex;align-items:stretch;margin-top:10px}.muclu .vao{flex:1;padding:12px 4px 12px 16px;line-height:1.4}.muclu .vao b{display:block;font-size:17px;font-weight:800}.muclu .vao span{font-size:15px;color:var(--mo);display:block}.muclu .xoa{width:52px;display:grid;place-items:center;color:var(--mo)}
 .hd details{border-top:1px solid var(--vien)}.hd details:first-child{border:0}.hd summary{padding:8px 16px;font-size:17px}.hd .nd{padding:0 16px 16px;font-size:16px;line-height:1.6}.hd .nd p+p,.hd .nd ul+p,.hd .nd p+ul{margin-top:9px}.hd .nd li{padding-left:16px;position:relative;margin-top:7px}.hd .nd li::before{content:'';position:absolute;left:2px;top:10px;width:6px;height:6px;border-radius:50%;background:var(--vang)}.hd h4{margin:14px 0 2px;font-size:16px}
+.gioi{padding:18px 6px 6px;font-size:15px;line-height:1.5;color:var(--mo)}.gioi b{display:block;color:var(--chu);font-weight:700;margin-bottom:4px}#trang-xem.haicot .gioi{display:none}
 .canchan{font-size:14px;color:var(--mo);text-align:center;padding:22px 10px}
 .tich{display:flex;gap:12px;align-items:center;min-height:48px;font-weight:600;line-height:1.35}.tich input{width:24px;height:24px;accent-color:var(--nut);flex:none}
 

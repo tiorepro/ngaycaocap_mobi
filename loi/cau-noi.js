@@ -26,7 +26,7 @@ var XN = (function () {
   function gio(o, h) {
     var k = o.km ? o.km[h.chi] : null, s = DQX_sao_(o, h), dq = null, dh = o.km ? o.dh : o.kc;
     var x = { chi: h.chi, canChi: h.canChi, luc: HR_span_(h.start, h.end), tu: h.start, den: h.end, dau: co(o.kc, h.chi) ? '💎' : co(o.kx, h.chi) ? '🥇' : co(o.kb, h.chi) ? '🥈' : '',
-      sao: s.tong, saoTS: h.stars, saoDQ: s.dq, saoKM: s.km, truoc: h.chon === 'truoc', sau: h.gt ? h.gt.sau : '', khac: h.khac.map(function (z) { return { id: z.id, luc: z.time }; }) };
+      sao: s.tong, saoTS: h.stars, saoDQ: s.dq, saoKM: s.km, truoc: h.chon === 'truoc', sau: h.gt ? h.gt.sau : '', nho: h.pp ? h.pp.slice() : [], khac: h.khac.map(function (z) { return { id: z.id, luc: z.time }; }) };
     if (co(dh, h.chi)) { for (var i = 0; i < o.hs.length; i++) if (o.hs[i].chi === h.chi) { dq = o.hs[i]; break; } }
     if (dq) x.dq = { muc: DQX_muc1_(dq), y: DQX_yNghia_(dq), kem: !!(k && k.ky) };
     if (k) {
@@ -39,8 +39,7 @@ var XN = (function () {
   function ghiDQ(o, rows) {                                     // câu Đại Quái cuối ngày, cùng điều kiện với bot
     var dh = o.km ? o.dh : o.kc; if (dh.length) return null;
     if (o.t === 'X') return { xau: true, chu: 'Đại Quái chưa có giờ nào hợp tuổi' + (o.coToa ? ' và Tọa' : '') + (o.lyDo ? ' (' + o.lyDo + ')' : '') + '. Ngày vẫn đạt Thần Sát, nên dùng ' + (rows.some(function (h) { return h.chon; }) ? 'giờ ghi “nên chọn trước”' : 'các giờ ' + (o.kx.length ? '🥇' : o.kb.length ? '🥈' : 'tốt')) + ' ở trên.' };
-    var A = o.hs.filter(function (x) { return x.hang === 'A'; }).map(function (x) { return x.chi; });
-    return { xau: false, chu: A.length ? 'Giờ hợp Đại Quái (' + A.slice(0, 4).join(', ') + ') không trùng các giờ tốt theo Thần Sát ở trên.' : 'Đại Quái chưa có giờ đạt mức tốt.' };
+    var t = DQX_dqNgoai_(o); return { xau: false, chu: /^chưa/.test(t) ? 'Đại Quái ' + t : t.charAt(0).toUpperCase() + t.slice(1) };
   }
   function ngay(o, nhom) {
     var e = o.e, d = e.day, rows = e.hours.chosen.slice().sort(DQX_byTime_), am = String(d.lunarStr).split('/');
@@ -49,24 +48,24 @@ var XN = (function () {
       len: o.duaLen || '', gio: rows.map(function (h) { return gio(o, h); }), giua: o.km && rows.length ? KMX_giuaNha_(o.km[rows[0].chi]) : '',
       tai: huong(d.taiThan), hy: huong(d.hyThan), hac: huong(d.hacThan),
       mau: (e.nhan || []).filter(function (x) { return x.color && String(x.color).trim(); }).map(function (x) { return { tuoi: x.birth, mau: String(x.color).trim(), ten: PDF_color_(x.color) }; }),
-      bao: e.warns.slice(), tiet: DQX_giaoTiet_(e.jdn), dq: ghiDQ(o, rows), truc: e.truc.name, tu: e.tu.name, hd: d.hoangDaoInfo.name };
+      bao: e.warns.slice(), tiet: DQX_giaoTiet_(e.jdn), dq: ghiDQ(o, rows), bo: DQX_boGioText_(o), truc: e.truc.name, tu: e.tu.name, hd: d.hoangDaoInfo.name };
   }
 
   /** Chạy một đơn. Trả dữ liệu cho trang kết quả. */
   function chay(d, c) {
-    D = don(d, c); NGAY = {}; R = DQX_cc_(D, D.loc);
+    D = don(d, c); NGAY = {}; R = DQX_cc_(D, D.loc); R.tk = DQX_toaXet_(D, D.loc, R);
     var toa = DQX_toaInfo_(D.toa), sat = R.meta && R.meta.sat && D.toa !== null ? R.meta.sat : '';
     var th = R.months.map(function (m) {
       var ghi = '';
       if (!m.main.length) ghi = m.s3.length ? 'thieu' : 'khong';
       else if (R.km && !m.s1.length && !(m.sk.length && m.main[0] !== m.sk[0])) ghi = m.sk.length ? 'khongkc' : 'khongdau';
-      return { key: m.key, ten: m.label.replace(' (đã quy đổi)', ''), ghi: ghi, kyCuoi: m.kyCuoi, tong: m.m.total, n1: m.s1.length, n2: m.sk.length, n3: m.s2.length, chinh: m.main.map(function (o) { return ngay(o, 'chinh'); }), them: m.s3.map(function (o) { return ngay(o, 'them'); }) };
+      return { key: m.key, ten: m.label.replace(' (đã quy đổi)', ''), ghi: ghi, kyCuoi: m.kyCuoi, tong: m.m.total, n1: m.s1.length, n2: m.sk.length, n3: m.s2.length, chinh: m.main.map(function (o) { return ngay(o, 'chinh'); }), them: m.s3.map(function (o) { return ngay(o, 'them'); }), bo: DQX_boNgayText_(m, false), boThem: DQX_boNgayText_(m, 'chi') };
     });
     return { viec: RN_viecLabel_(D.viec), goal: DQX_goalLabel_(D), nam: D.year, namCC: RN_yearCanChi_(D.year), thang: RN_monthsText_(CODE_params_(D, D.loc)).replace(', đã quy đổi sang âm lịch', ''),
       tuoi: D.births.map(function (b) { var i = DQ.getYearCanChiInfo(b); return { nam: b, cc: i.canChi, nap: i.lacThuNapAm }; }), queTuoi: (R.meta && R.meta.queTuoi) || '', re: D.sex ? D.births[D.sex.indexOf('nam')] || null : null,
       toa: toa ? DQX_toaText_(D.toa) : '', noi: D.loc.name, khung: RN_khungText_({ khung: D.khung }), canhNam: chu(YK_dayLine_(DQX_botViec_(D.viec), D.births, D.sex, D.year)).replace(/^⚠️ /, ''),
-      canhToa: sat ? 'Năm ' + D.year + ' Tọa ' + DQX_fmtDeg_(D.toa) + ' phạm ' + sat + ': kiêng động thổ, tu tạo ở hướng Tọa này.' : '', dongTho: DQX_botViec_(D.viec) === 'dong_tho',
-      nghiaHuong: R.km ? KMX_nghiaHuong_(D) + '.' : '', km: R.km ? KMX_chonText_(R.km) : '', kmViec: R.km ? KM_().K.viecTheo(KMX_viec_(D)).ten : '', muc: DQX_MUC_LABEL[R.muc],
+      canhToa: sat ? 'Năm ' + D.year + ' Tọa ' + DQX_fmtDeg_(D.toa) + ' phạm ' + sat + ': kiêng động thổ, tu tạo ở hướng Tọa này.' : '', dongTho: DQX_botViec_(D.viec) === 'dong_tho', canhDQ: DQX_toaCau_(D, R.tk, 'cc'), boToa: !!(R.tk && R.tk.gio), viecToa: !!DQX_VIEC_TOA[D.viec],
+      luat4: R.km ? DQX_chuLuat_(R.params.gv) : '', nghiaHuong: R.km ? KMX_nghiaHuong_(D) + '.' : '', km: R.km ? KMX_chonText_(R.km) : '', kmViec: R.km ? KM_().K.viecTheo(KMX_viec_(D)).ten : '', muc: DQX_MUC_LABEL[R.muc],
       capTuoi: chu(DQX_capTuoiText_(D)), luatGio: GTV_giaiThich_(D.viec), thangs: th };
   }
 
@@ -123,7 +122,7 @@ var XN = (function () {
       ts: { hd: d.hoangDaoInfo.name + ' (' + d.hoangDaoInfo.type + ')', dc: e.dc === 'N/A' ? '-/-' : e.dc, dcY: d.dongCongDetail.text || '', truc: { ten: d.trucName, muc: d.trucDetail.rating, tt: e.truc.state, nghi: d.trucDetail.nghi, ky: d.trucDetail.ky, ghi: e.truc.note || '' },
         tu: { ten: d.batuName, muc: d.batuDetail.rating, tt: e.tu.state, nghi: d.batuDetail.nghi, ky: d.batuDetail.ky, ghi: e.tu.note || '' }, tc: d.tcDcNgay.text, tamDai: d.tamDaiInfo || '', tamNuong: d.isTamNuong === 'Yes', nguyetKy: d.isDaiNguyetKy === 'Yes', ktts: d.kttsInfo === 'No' ? '' : d.kttsInfo,
         tot: sao(d.saoTotList), xau: sao(d.saoXauList), totW: e.stars.goodW, xauW: e.stars.badW, coTamDai: !!(e.ok && e.ok.td), nhan: e.nhan.map(function (x) { return { tuoi: x.birth, nap: x.nap, napTot: x.napGood, chi: x.chi, chiTot: x.chiGood, mau: String(x.color || '').trim() }; }), bao: e.warns.concat(e.ownerWarns || []) },
-      gio: e.hours.all.map(function (h) { return { chi: h.chi, cc: h.canChi, luc: HR_span_(h.start, h.end), dat: h.pass, lv: h.lvdt, lvTot: h.lv, mh: h.maiHoa, mhTot: h.mai, hd: h.hdName, hdTot: h.hd, qn: h.quyNhan, loai: h.fail.join(', '), dau: co(o.kc, h.chi) ? '💎' : co(o.kx, h.chi) ? '🥇' : co(o.kb, h.chi) ? '🥈' : '', sao: h.pass ? DQX_sao_(o, h).tong : 0 }; }),
+      gio: e.hours.all.map(function (h) { var bg = (o.boGio || []).filter(function (x) { return x.h.chi === h.chi; })[0], ch = e.hours.chosen.filter(function (x) { return x.chi === h.chi; })[0], xau = o.g4 && !h.fail.length && !h.lv && GTV_tinh_(D.viec, h).k[0] < 0; return { chi: h.chi, cc: h.canChi, luc: HR_span_(h.start, h.end), dat: !!ch, nho: ch && ch.pp ? ch.pp.join(', ') : '', lv: h.lvdt, lvTot: h.lv, mh: h.maiHoa, mhTot: h.mai, hd: h.hdName, hdTot: h.hd, qn: h.quyNhan, loai: h.fail.concat(bg ? bg.ly : xau ? ['quẻ Lạc Việt xấu với việc này'] : []).join(', '), dau: co(o.kc, h.chi) ? '💎' : co(o.kx, h.chi) ? '🥇' : co(o.kb, h.chi) ? '🥈' : '', sao: ch ? DQX_sao_(o, ch).tong : 0 }; }),
       km: o.km ? e.hours.chosen.slice().sort(DQX_byTime_).map(function (b) { return Object.assign({ chi: b.chi, cc: b.canChi, dau: co(o.kc, b.chi) ? '💎' : co(o.kx, b.chi) ? '🥇' : co(o.kb, b.chi) ? '🥈' : '' }, kmGio(o.km[b.chi])); }) : [], kmNgay: o.km ? KMX_kyNgay_(o) : '',
       dq: dqs.slice().sort(DQX_byTime_).map(function (z) { var x = dqGio(o, z); x.chon = co(e.hours.chosen, z.chi); return x; }), dqGhi: ghiDQ(o, e.hours.chosen) };
   }
@@ -142,7 +141,7 @@ var XN = (function () {
   function chiaSe(jdns) {
     var P = R.params, L = ['📅 XEM NGÀY CAO CẤP · TIEN.TQN', 'Việc: ' + RN_viecLabel_(D.viec).replace(/^[^\wÀ-ỹ]+/, ''), 'Tuổi: ' + chu(DQX_tuoiText_(D, R)) + (D.toa !== null ? ' · Tọa ' + DQX_fmtDeg_(D.toa) : ''), 'Nơi xem: ' + D.loc.name];
     jdns.map(function (j) { return NGAY[j]; }).filter(Boolean).forEach(function (o, i) { L.push('', chu(DQX_ccDayText_(o, i + 1, P, false))); });
-    L.push('', '💎 đạt cả ba phương pháp · 🥇 đạt Thần Sát và thêm một phương pháp · 🥈 đạt Thần Sát, hai phương pháp kia không kỵ');
+    L.push('', DQX_DAU4.join('\n'));
     return L.join('\n');
   }
 
