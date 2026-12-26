@@ -65,7 +65,7 @@ var XN = (function () {
       tuoi: D.births.map(function (b) { var i = DQ.getYearCanChiInfo(b); return { nam: b, cc: i.canChi, nap: i.lacThuNapAm }; }), queTuoi: (R.meta && R.meta.queTuoi) || '', re: D.sex ? D.births[D.sex.indexOf('nam')] || null : null,
       toa: toa ? DQX_toaText_(D.toa) : '', noi: D.loc.name, khung: RN_khungText_({ khung: D.khung }), canhNam: chu(YK_dayLine_(DQX_botViec_(D.viec), D.births, D.sex, D.year)).replace(/^⚠️ /, ''),
       canhToa: sat ? 'Năm ' + D.year + ' Tọa ' + DQX_fmtDeg_(D.toa) + ' phạm ' + sat + ': kiêng động thổ, tu tạo ở hướng Tọa này.' : '', dongTho: DQX_botViec_(D.viec) === 'dong_tho', canhDQ: DQX_toaCau_(D, R.tk, 'cc'), boToa: !!(R.tk && R.tk.gio), viecToa: !!DQX_VIEC_TOA[D.viec],
-      luat4: R.km ? DQX_chuLuat_(R.params.gv) : '', nghiaHuong: R.km ? KMX_nghiaHuong_(D) + '.' : '', km: R.km ? KMX_chonText_(R.km) : '', kmViec: R.km ? KM_().K.viecTheo(KMX_viec_(D)).ten : '', muc: DQX_MUC_LABEL[R.muc],
+      luat4: R.km ? DQX_chuLuat_(R.params.gv) + ' ' + DQX_CHU6 : '', nghiaHuong: R.km ? KMX_nghiaHuong_(D) + '.' : '', km: R.km ? KMX_chonText_(R.km) : '', kmViec: R.km ? KM_().K.viecTheo(KMX_viec_(D)).ten : '', muc: DQX_MUC_LABEL[R.muc],
       capTuoi: chu(DQX_capTuoiText_(D)), luatGio: GTV_giaiThich_(D.viec), thangs: th };
   }
 
@@ -108,7 +108,7 @@ var XN = (function () {
     var T = [['Giờ', 'gio', 'Trụ Giờ'], ['Ngày', 'ngay', 'Trụ Ngày'], ['Tháng', 'thang', 'Trụ Tháng'], ['Năm', 'nam', 'Trụ Năm'], ['Tuổi', 'tuoi', 'Trụ Tuổi'], ['Tọa', 'toa', 'Trụ Tọa']];
     var tru = T.filter(function (k) { return mp[k[1]]; }).map(function (k) { var q = qc[k[1]], cc = mp[k[1]]; return { ten: k[0], cc: cc, que: q, hao: hao(q), hanh: (DQ.getHanhFromCanChi(cc, q) || [])[0] || '', van: (DQ.getVanFromCanChi(cc, q) || [])[0] || '', vai: vaiTro(k6[k[2]]) }; });
     var hang = function (r) { return r ? { thien: chu(r.cells.thien).split('\n'), nhan: chu(r.cells.nhan).split('\n'), dia: mp.toa ? chu(r.cells.dia).split('\n') : [], ket: chu(r.note).split('\n') } : null; };
-    return { chi: best.chi, cc: best.hourCanChi, hang: best.hang, con: best.hangCon ? DQX_HANGCON[best.hangCon] : '', diem6: best.pillarScore6, diemGN: best.totalScore, y: DQX_yNghia_(best), dong: DQX_ccLines_(best), tru: tru,
+    return { chi: best.chi, cc: best.hourCanChi, hang: best.hang, ten: DQX_hangChu_(best),  diem6: best.pillarScore6, diemGN: best.totalScore, y: DQX_yNghia_(best), dong: DQX_ccLines_(best), tru: tru,
       nen: hang(PDFX_ttRow_('', mp, gr.sol6, 'nen')), gio: hang(PDFX_ttRow_('', mp, gr.sol6, 'gio')) };
   }
   function chiTiet(jdn) {
@@ -141,7 +141,7 @@ var XN = (function () {
   function chiaSe(jdns) {
     var P = R.params, L = ['📅 XEM NGÀY CAO CẤP · TIEN.TQN', 'Việc: ' + RN_viecLabel_(D.viec).replace(/^[^\wÀ-ỹ]+/, ''), 'Tuổi: ' + chu(DQX_tuoiText_(D, R)) + (D.toa !== null ? ' · Tọa ' + DQX_fmtDeg_(D.toa) : ''), 'Nơi xem: ' + D.loc.name];
     jdns.map(function (j) { return NGAY[j]; }).filter(Boolean).forEach(function (o, i) { L.push('', chu(DQX_ccDayText_(o, i + 1, P, false))); });
-    L.push('', DQX_DAU4.join('\n'));
+    L.push('', DQX_DAU4.join('\n'), DQX_CHU6);
     return L.join('\n');
   }
 
