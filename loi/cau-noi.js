@@ -64,7 +64,7 @@ var XN = (function () {
     return { viec: RN_viecLabel_(D.viec), goal: DQX_goalLabel_(D), nam: D.year, namCC: RN_yearCanChi_(D.year), thang: RN_monthsText_(CODE_params_(D, D.loc)).replace(', đã quy đổi sang âm lịch', ''),
       tuoi: D.births.map(function (b) { var i = DQ.getYearCanChiInfo(b); return { nam: b, cc: i.canChi, nap: i.lacThuNapAm }; }), queTuoi: (R.meta && R.meta.queTuoi) || '', re: D.sex ? D.births[D.sex.indexOf('nam')] || null : null,
       toa: toa ? DQX_toaText_(D.toa) : '', noi: D.loc.name, khung: RN_khungText_({ khung: D.khung }), canhNam: chu(YK_dayLine_(DQX_botViec_(D.viec), D.births, D.sex, D.year)).replace(/^⚠️ /, ''),
-      canhToa: sat ? 'Năm ' + D.year + ' Tọa ' + DQX_fmtDeg_(D.toa) + ' phạm ' + sat + ': kiêng động thổ, tu tạo ở hướng Tọa này.' : '', dongTho: DQX_botViec_(D.viec) === 'dong_tho', canhDQ: DQX_toaCau_(D, R.tk, 'cc'), boToa: !!(R.tk && R.tk.gio), viecToa: !!DQX_VIEC_TOA[D.viec],
+      canhToa: sat ? 'Năm ' + D.year + ' Tọa ' + DQX_fmtDeg_(D.toa) + ' phạm ' + sat + ': kiêng động thổ, tu tạo ở hướng Tọa này.' : '', dongTho: DQX_botViec_(D.viec) === 'dong_tho', canhDQ: (DQX_toaCau_(D, R.tk, 'cc')) || DQX_tuoiToaCau_(D), boToa: !!(R.tk && R.tk.gio), viecToa: !!DQX_VIEC_TOA[D.viec],
       luat4: R.km ? DQX_chuLuat_(R.params.gv) + ' ' + DQX_CHU6 : '', nghiaHuong: R.km ? KMX_nghiaHuong_(D) + '.' : '', km: R.km ? KMX_chonText_(R.km) : '', kmViec: R.km ? KM_().K.viecTheo(KMX_viec_(D)).ten : '', muc: DQX_MUC_LABEL[R.muc],
       capTuoi: chu(DQX_capTuoiText_(D)), luatGio: GTV_giaiThich_(D.viec), thangs: th };
   }
