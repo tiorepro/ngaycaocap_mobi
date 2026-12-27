@@ -154,7 +154,7 @@
     var c = o.cai || { km: CAI.km, muc: CAI.muc };
     choDi(d.allYear || (d.solar && d.solar.length > 3) ? 'Đang xét từng ngày trong năm' : 'Đang xét từng ngày trong tháng');
     return tinh('chay', d, c).then(function (kq) {
-      choDi(''); KQ = { don: d, cai: c, kq: kq, chon: o.chon || {}, mo: {}, loc: 'tat', them: {}, id: o.id || null };
+      choDi(''); KQ = { don: d, cai: c, kq: kq, chon: o.chon || {}, mo: {}, loc: 'tat', km: 0, them: {}, id: o.id || null };
       KQ.ds = {}; kq.thangs.forEach(function (t) { t.chinh.concat(t.them).forEach(function (n) { KQ.ds[n.jdn] = n; }); });
       if (!o.laiMay) luuLich(); veKetQua(); if (location.hash !== '#ketqua') location.hash = '#ketqua'; else dinhTuyen(); window.scrollTo(0, 0);
     }, function (e) { choDi(''); baoLoi('Chưa tính được: ' + e.message + '. Bạn bấm Xem ngày tốt lần nữa, nếu vẫn lỗi thì tải lại trang.'); if (location.hash === '#ketqua' && !KQ) location.hash = '#xem'; });
@@ -166,9 +166,10 @@
   function soHuong(l) { return l.map(function (z, i) { return (l.length > 1 ? (i + 1) + '. ' : '') + z.ten; }).join(', '); }   // có hai hướng thì đánh số, số 1 tốt hơn
   function soLuuY(n) { return n.bao.length + (n.giua ? 1 : 0) + (n.dq && n.dq.xau ? 1 : 0); }
   function theNgay(n) {
+    var tong = n.gio.length; n = theoKM(n);
     var g = gioDau(n), mo = KQ.mo[n.jdn], y = soLuuY(n);
     var h = '<article class="the ngay' + (mo ? ' sang' : '') + '" data-ngay="' + n.jdn + '"><button class="mo" data-mo aria-expanded="' + !!mo + '">' + giaiDong(n) + '<span><span class="am">' + (n.dau ? '<span class="dn">' + n.dau + '</span>' : '') + '<b>' + esc(n.canChi) + '</b>, âm ' + n.am + '</span>';
-    if (g) h += '<span class="nhat"><em>' + (g.truoc ? 'Nên chọn trước' : n.gio.length > 1 ? n.gio.length + ' giờ dùng được' : 'Giờ dùng được') + '</em><strong>' + esc(g.canChi) + '</strong> ' + sao(g.sao) + '<span style="display:block;font-weight:600">' + esc(g.luc) + '</span>' + (g.huong && g.huong.length ? '<span class="h">Hướng ' + esc(soHuong(g.huong)) + '</span>' : '') + '</span>';
+    if (g) h += '<span class="nhat"><em>' + (g.truoc ? 'Nên chọn trước' : n.gio.length > 1 ? n.gio.length + ' giờ dùng được' : 'Giờ dùng được') + (n.gio.length < tong ? ', trong ' + tong + ' giờ' : '') + '</em><strong>' + esc(g.canChi) + '</strong> ' + sao(g.sao) + '<span style="display:block;font-weight:600">' + esc(g.luc) + '</span>' + (g.huong && g.huong.length ? '<span class="h">Hướng ' + esc(soHuong(g.huong)) + '</span>' : '') + '</span>';
     else h += '<span class="nhat"><em>Chưa có giờ nào phù hợp' + (KQ.don.khung.length ? ' trong khung giờ đã chọn' : '') + '</em></span>';
     if (n.ky) h += '<span class="luuy">Có điều kỵ đúng việc này</span>'; else if (y) h += '<span class="luuy nhe">' + y + ' điều cần lưu ý</span>';
     h += '</span></button><button class="luu" data-chon aria-pressed="' + !!KQ.chon[n.jdn] + '" aria-label="Chọn ngày ' + n.duong + ' để so">' + I('luu') + '</button><i class="mui"></i>' + (mo ? ruot(n) : '') + '</article>';
@@ -198,7 +199,9 @@
       n.mau.map(function (m) { return '<div><span>Màu thuận lợi' + (n.mau.length > 1 || KQ.don.births.length > 1 ? ', tuổi ' + m.tuoi : '') + '</span><b>' + esc(m.mau) + ' ' + esc(m.ten && m.ten !== m.mau ? m.ten : '') + '</b></div>'; }).join('') + '</div>' + (b.length ? '<ul class="dsbao">' + b.join('') + '</ul>' : '') +
       '<div class="haint"><button class="phu" data-sau>Chuyên sâu</button><button class="phu" data-gui>' + I('gui') + 'Chia sẻ</button></div></div>';
   }
-  function hop(n) { var l = KQ.loc; return l === 'tat' || (l === 'chon' ? KQ.chon[n.jdn] : l === 'khac' ? !n.dau || n.dau === '🥈' : n.dau === l); }
+  // Lọc theo mức Kỳ Môn của giờ: chỉ đổi phần nhìn thấy, không đổi kết quả, bản in hay lời chia sẻ. Mức 0 là hiện đủ như bot.
+  function theoKM(n) { return KQ.km ? Object.assign({}, n, { gio: n.gio.filter(function (g) { return g.hang >= KQ.km; }) }) : n; }
+  function hop(n) { var l = KQ.loc; if (KQ.km && !theoKM(n).gio.length) return false; return l === 'tat' || (l === 'chon' ? KQ.chon[n.jdn] : l === 'khac' ? !n.dau || n.dau === '🥈' : n.dau === l); }
   function soChon() { return Object.keys(KQ.chon).filter(function (j) { return KQ.chon[j]; }).length; }
   function thangChu(d) { var l = d.solar || d.months || []; return d.allYear || l.length === 12 ? 'Cả năm ' + (d.solar ? 'dương lịch,' : 'âm lịch,') : 'Tháng ' + l.map(function (x) { return parseInt(x, 10) + (/n$/.test(x) ? ' nhuận' : ''); }).join(', ') + (d.solar ? ' dương lịch' : ' âm lịch'); }
   function veKetQua() {
@@ -212,8 +215,15 @@
       (k.dongTho && c.tat ? '<div class="bao nhe">' + I('tin') + '<span>Khởi công nhỏ, phá dỡ, sửa chữa nhỏ thì yên tâm dùng các ngày dưới. Động thổ công trình lớn cần xem thêm tuổi gia chủ có được động thổ trong năm không, và phương vị được động thổ trong năm.</span></div>' : '') +
       '<details><summary>Ghi chú cho Thầy</summary><dl class="dl">' + [['Quẻ của tuổi', k.queTuoi], ['Nạp âm', k.tuoi.map(function (t) { return t.nam + ': ' + t.nap; }).join(', ')], ['Mức Đại Quái', k.muc], ['Kỳ Môn', k.km + (k.kmViec ? '. Việc: ' + k.kmViec : '')]].filter(function (x) { return x[1]; }).map(function (x) { return '<dt>' + x[0] + '</dt><dd>' + esc(x[1]) + '</dd>'; }).join('') + '</dl>' + (k.capTuoi ? '<p style="color:var(--chu)"><b>Đại Quái giữa hai tuổi.</b> ' + esc(k.capTuoi) + '</p>' : '') + '<p style="color:var(--chu)"><b>Giờ theo việc.</b> ' + esc(k.luatGio) + '</p></details></div>' +
       '<div class="lam"><button class="phu" data-in>' + I('in') + 'In, PDF</button><button class="phu" data-guinhieu>' + I('gui') + 'Chia sẻ</button><button class="phu" data-so>' + I('so') + '<span>So ngày</span></button></div>' +
+      (k.km ? '<div class="lockm"><span class="nhan" id="n-km">Giờ theo Kỳ Môn, từ mức</span><div class="doi" id="kms" role="radiogroup" aria-labelledby="n-km"></div><p class="ghi" id="km-ghi"></p></div>' : '') +
       '<div class="dinh"><div class="cuon" id="locs"></div></div><p class="ghi" style="margin-top:4px">' + esc((k.luat4 ? k.luat4 + ' ' : '') + k.nghiaHuong) + '</p><div id="ds"></div>' + (them ? '<p class="canchan">Ngày tham khảo thêm chưa đạt trọn bộ tiêu chí nhưng vẫn thuận lợi.</p>' : '');
-    $('#ketqua').innerHTML = h; veLoc(); veDs();
+    $('#ketqua').innerHTML = h; veKM(); veLoc(); veDs();
+  }
+  function veKM() {
+    if (!$('#kms')) return; var so = 0, ng = 0;
+    $('#kms').innerHTML = [[0, 'Tất cả'], [2, 'Khá'], [3, 'Đại cát'], [4, 'Thượng cát']].map(function (x) { return '<button type="button" role="radio" data-km="' + x[0] + '" aria-checked="' + (KQ.km === x[0]) + '">' + x[1] + '</button>'; }).join('');
+    KQ.kq.thangs.forEach(function (t) { t.chinh.concat(t.them).forEach(function (n) { var c = theoKM(n).gio.length; so += c; if (c) ng++; }); });
+    $('#km-ghi').textContent = KQ.km ? 'Còn ' + so + ' giờ ở ' + ng + ' ngày, tính cả ngày tham khảo. Chỉ lọc trên màn hình, bản in và lời chia sẻ vẫn đủ giờ.' : ''; $('#km-ghi').hidden = !KQ.km;
   }
   function veLoc() {
     var c = KQ.dem, s = soChon(), ds = [['tat', 'Tất cả ' + c.tat], ['💎', '💎 ' + c['💎']], ['🥇', '🥇 ' + c['🥇']], ['khac', 'Còn lại ' + c.khac], ['chon', 'Đã chọn ' + s]];
@@ -223,12 +233,12 @@
   var GHI = { thieu: 'Tháng này chưa có ngày nào đạt đủ tiêu chí chặt. Bạn xem các ngày tham khảo ở dưới.', khong: 'Tháng này chưa tìm được ngày phù hợp với việc này.', khongkc: 'Tháng này chưa có ngày 💎 đạt đủ ba phương pháp, các ngày 🥇 xếp đầu.', khongdau: 'Các ngày dưới đây đạt Thần Sát nhưng chưa có giờ 💎 hay 🥇, vẫn dùng được.' };
   function veDs() {
     var co = 0, h = KQ.kq.thangs.map(function (t, i) {
-      var a = t.chinh.filter(hop), b = t.them.filter(hop), mo = KQ.them[i] || KQ.loc === 'chon'; if (KQ.loc !== 'tat' && !a.length && !b.length) return ''; co++;
+      var a = t.chinh.filter(hop), b = t.them.filter(hop), mo = KQ.them[i] || KQ.loc === 'chon'; if ((KQ.loc !== 'tat' || KQ.km) && !a.length && !b.length) return ''; co++;
       var d = [t.n1 ? t.n1 + ' ngày 💎' : '', t.n2 ? t.n2 + ' ngày 🥇' : ''].filter(Boolean).join(', ');
-      return '<section class="thangkq" id="t' + i + '"><h3>' + esc(t.ten) + '</h3><p>' + (KQ.loc === 'tat' ? (t.chinh.length ? 'Gợi ý ' + t.chinh.length + ' trong ' + t.tong + ' ngày' + (d ? ', có ' + d : '') + '.' + (t.kyCuoi ? ' Ngày có điều kỵ đúng việc xếp cuối.' : '') : '') + (t.ghi && (!t.chinh.length || KQ.kq.thangs.length < 3) ? ' ' + GHI[t.ghi] : '') : a.length + b.length + ' ngày') + '</p></section>' + a.map(theNgay).join('') + (KQ.loc === 'tat' && t.bo ? '<p class="ghi" style="margin:8px 0">Ngày đạt Thần Sát nhưng đã bỏ vì không còn giờ tốt: ' + esc(t.bo) + '.</p>' : '') +
+      return '<section class="thangkq" id="t' + i + '"><h3>' + esc(t.ten) + '</h3><p>' + (KQ.loc === 'tat' && !KQ.km ? (t.chinh.length ? 'Gợi ý ' + t.chinh.length + ' trong ' + t.tong + ' ngày' + (d ? ', có ' + d : '') + '.' + (t.kyCuoi ? ' Ngày có điều kỵ đúng việc xếp cuối.' : '') : '') + (t.ghi && (!t.chinh.length || KQ.kq.thangs.length < 3) ? ' ' + GHI[t.ghi] : '') : a.length + b.length + ' ngày') + '</p></section>' + a.map(theNgay).join('') + (KQ.loc === 'tat' && !KQ.km && t.bo ? '<p class="ghi" style="margin:8px 0">Ngày đạt Thần Sát nhưng đã bỏ vì không còn giờ tốt: ' + esc(t.bo) + '.</p>' : '') +
         (b.length ? (mo ? '<p class="gop" style="margin:14px 0 8px">' + b.length + ' ngày tham khảo thêm</p>' + b.map(theNgay).join('') : '<button class="phu them" data-them="' + i + '">Xem thêm ' + b.length + ' ngày tham khảo</button>') : '');
     }).join('');
-    $('#ds').innerHTML = co ? h : '<div class="trong"><b>Không có ngày nào ở mục này</b>Bạn chọn lại “Tất cả” để xem đủ.</div>';
+    $('#ds').innerHTML = co ? h : '<div class="trong"><b>Không có ngày nào ở mục này</b>' + (KQ.km ? 'Bạn chọn mức Kỳ Môn thấp hơn, hoặc “Tất cả”.' : 'Bạn chọn lại “Tất cả” để xem đủ.') + '</div>';
   }
   $('#ketqua').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return; var d = b.dataset, th = b.closest('[data-ngay]'), j = th && +th.dataset.ngay;
@@ -242,7 +252,8 @@
     if ('sua' in d) { location.hash = '#xem'; return; }
     if ('notoa' in d) { P.toa = ''; luuPhieu(); vePhieu(); chay(Object.assign({}, KQ.don, { toa: null }), { cai: KQ.cai }); return; }
     if (d.loc) { KQ.loc = d.loc; veLoc(); veDs(); var y2 = $('.dinh').offsetTop - 62; if (window.scrollY > y2) window.scrollTo(0, y2); return; }
-    if (d.toi) { if (KQ.loc !== 'tat') { KQ.loc = 'tat'; veLoc(); veDs(); } $('#t' + d.toi).scrollIntoView(); return; }
+    if (d.km) { KQ.km = +d.km; veKM(); veDs(); return; }
+    if (d.toi) { if (KQ.loc !== 'tat' || KQ.km) { KQ.loc = 'tat'; KQ.km = 0; veKM(); veLoc(); veDs(); } $('#t' + d.toi).scrollIntoView(); return; }
     if (d.them) { KQ.them[d.them] = true; veDs(); }
   });
 

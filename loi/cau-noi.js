@@ -30,6 +30,7 @@ var XN = (function () {
     if (co(dh, h.chi)) { for (var i = 0; i < o.hs.length; i++) if (o.hs[i].chi === h.chi) { dq = o.hs[i]; break; } }
     if (dq) x.dq = { muc: DQX_muc1_(dq), y: DQX_yNghia_(dq), kem: !!(k && k.ky) };
     if (k) {
+      x.hang = k.ky ? 0 : k.hang;                                 // mức Kỳ Môn của giờ, cho bộ lọc: 2 Khá, 3 Đại cát, 4 Thượng cát
       x.kmKy = k.ky && !k.kyNgay.length ? k.lyDo.join(', ') : ''; x.kmKyNgay = !!(k.ky && k.kyNgay.length);
       x.huong = k.huong.map(function (z) { return { ten: z.ten, ghi: KMX_ghi_(z) }; });
       x.cat = x.huong.length || x.dau === '💎' || x.dau === '🥇' ? KMX_cat_(k) : '';
@@ -122,7 +123,7 @@ var XN = (function () {
       ts: { hd: d.hoangDaoInfo.name + ' (' + d.hoangDaoInfo.type + ')', dc: e.dc === 'N/A' ? '-/-' : e.dc, dcY: d.dongCongDetail.text || '', truc: { ten: d.trucName, muc: d.trucDetail.rating, tt: e.truc.state, nghi: d.trucDetail.nghi, ky: d.trucDetail.ky, ghi: e.truc.note || '' },
         tu: { ten: d.batuName, muc: d.batuDetail.rating, tt: e.tu.state, nghi: d.batuDetail.nghi, ky: d.batuDetail.ky, ghi: e.tu.note || '' }, tc: d.tcDcNgay.text, tamDai: d.tamDaiInfo || '', tamNuong: d.isTamNuong === 'Yes', nguyetKy: d.isDaiNguyetKy === 'Yes', ktts: d.kttsInfo === 'No' ? '' : d.kttsInfo,
         tot: sao(d.saoTotList), xau: sao(d.saoXauList), totW: e.stars.goodW, xauW: e.stars.badW, coTamDai: !!(e.ok && e.ok.td), nhan: e.nhan.map(function (x) { return { tuoi: x.birth, nap: x.nap, napTot: x.napGood, chi: x.chi, chiTot: x.chiGood, mau: String(x.color || '').trim() }; }), bao: e.warns.concat(e.ownerWarns || []) },
-      gio: e.hours.all.map(function (h) { var bg = (o.boGio || []).filter(function (x) { return x.h.chi === h.chi; })[0], ch = e.hours.chosen.filter(function (x) { return x.chi === h.chi; })[0], xau = o.g4 && !h.fail.length && !h.lv && GTV_tinh_(D.viec, h).k[0] < 0; return { chi: h.chi, cc: h.canChi, luc: HR_span_(h.start, h.end), dat: !!ch, nho: ch && ch.pp ? ch.pp.join(', ') : '', lv: h.lvdt, lvTot: h.lv, mh: h.maiHoa, mhTot: h.mai, hd: h.hdName, hdTot: h.hd, qn: h.quyNhan, loai: h.fail.concat(bg ? bg.ly : xau ? ['quẻ Lạc Việt xấu với việc này'] : []).join(', '), dau: co(o.kc, h.chi) ? '💎' : co(o.kx, h.chi) ? '🥇' : co(o.kb, h.chi) ? '🥈' : '', sao: ch ? DQX_sao_(o, ch).tong : 0 }; }),
+      gio: e.hours.all.map(function (h) { var bg = (o.boGio || []).filter(function (x) { return x.h.chi === h.chi; })[0], ch = e.hours.chosen.filter(function (x) { return x.chi === h.chi; })[0], xau = o.g4 && !h.fail.length && !h.lv && GTV_tinh_(D.viec, h).k[0] < 0; return { chi: h.chi, cc: h.canChi, luc: HR_span_(h.start, h.end), dat: !!ch, nho: ch && ch.pp ? ch.pp.join(', ') : '', lv: h.lvdt, lvTot: h.lv || !!(ch && ch.lvs), mh: h.maiHoa, mhTot: h.mai, hd: h.hdName, hdTot: h.hd, qn: h.quyNhan, loai: h.fail.concat(bg ? bg.ly : xau ? ['quẻ Lạc Việt xấu với việc này'] : []).join(', '), dau: co(o.kc, h.chi) ? '💎' : co(o.kx, h.chi) ? '🥇' : co(o.kb, h.chi) ? '🥈' : '', sao: ch ? DQX_sao_(o, ch).tong : 0 }; }),
       km: o.km ? e.hours.chosen.slice().sort(DQX_byTime_).map(function (b) { return Object.assign({ chi: b.chi, cc: b.canChi, dau: co(o.kc, b.chi) ? '💎' : co(o.kx, b.chi) ? '🥇' : co(o.kb, b.chi) ? '🥈' : '' }, kmGio(o.km[b.chi])); }) : [], kmNgay: o.km ? KMX_kyNgay_(o) : '',
       dq: dqs.slice().sort(DQX_byTime_).map(function (z) { var x = dqGio(o, z); x.chon = co(e.hours.chosen, z.chi); return x; }), dqGhi: ghiDQ(o, e.hours.chosen) };
   }
@@ -134,14 +135,14 @@ var XN = (function () {
     var co1 = null; if (t.chon && t.chon.length) { co1 = {}; t.chon.forEach(function (j) { co1[j] = true; }); }
     var loc1 = function (l) { return co1 ? l.filter(function (o) { return co1[o.e.jdn]; }) : l; }, them = !!(t.them || co1);
     var r = Object.assign({}, R, { months: R.months.map(function (m) { var x = Object.assign({}, m, { s1: loc1(m.s1), sk: loc1(m.sk), s2: loc1(m.s2), s3: loc1(m.s3), main: loc1(m.main) }); x.kyCuoi = x.main.some(DQX_kyViec_) && !x.main.every(DQX_kyViec_); return x; }) });
-    var n = new Date(), h = PDFX_ccHtml_({ d: D, loc: D.loc, r: r, chu: !!t.chu, extra: them, customer: { name: t.chu ? '' : (t.ten || ''), code: '' }, today: dd(n.getDate()) + '/' + dd(n.getMonth() + 1) + '/' + n.getFullYear(), sealUrl: '', kcSrc: PDFX_kcSrc_() });
+    var n = new Date(), h = PDFX_ccHtml_({ d: D, loc: D.loc, r: r, chu: !!t.chu, extra: them, customer: { name: t.chu ? '' : (t.ten || ''), code: '' }, today: dd(n.getDate()) + '/' + dd(n.getMonth() + 1) + '/' + n.getFullYear(), sealUrl: PDF_sealUrl_(), kcSrc: PDFX_kcSrc_() });
     return { html: h.html, soNgay: h.nDays, ten: ('XEM-NGAY-CAO-CAP-' + String(RN_viecLabel_(D.viec)).replace(/^[^\wÀ-ỹ]+/, '').split(' / ')[0] + '-' + D.year + '-' + D.births.join('-')).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').replace(/[^A-Za-z0-9]+/g, '-').toUpperCase() + (t.chu ? '-BAN-THAY' : '') };
   }
   /** Chữ để chia sẻ: đúng câu bot nhắn cho khách. */
   function chiaSe(jdns) {
     var P = R.params, L = ['📅 XEM NGÀY CAO CẤP · TIEN.TQN', 'Việc: ' + RN_viecLabel_(D.viec).replace(/^[^\wÀ-ỹ]+/, ''), 'Tuổi: ' + chu(DQX_tuoiText_(D, R)) + (D.toa !== null ? ' · Tọa ' + DQX_fmtDeg_(D.toa) : ''), 'Nơi xem: ' + D.loc.name];
     jdns.map(function (j) { return NGAY[j]; }).filter(Boolean).forEach(function (o, i) { L.push('', chu(DQX_ccDayText_(o, i + 1, P, false))); });
-    L.push('', DQX_DAU4.join('\n'), DQX_CHU6);
+    L.push('', DQX_DAU4.join('\n'));
     return L.join('\n');
   }
 

@@ -97,6 +97,7 @@ details>summary::-webkit-details-marker{display:none}details>summary::after{cont
 .lam{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
 .lam .phu{padding-inline:6px}
 .cuon{display:flex;gap:8px;overflow-x:auto;padding:2px 14px 6px;margin-inline:-14px;scrollbar-width:none}.cuon::-webkit-scrollbar{display:none}.cuon>*{flex:none}
+.lockm{margin:4px 0 6px}.lockm .doi button{min-height:44px;font-size:14px}
 .dinh{position:sticky;top:calc(59px + env(safe-area-inset-top));z-index:10;background:var(--nen);padding-top:8px}
 .thangkq{margin:20px 0 10px;scroll-margin-top:126px}.thangkq h3{font-size:19px;font-weight:800;line-height:1.25}.thangkq p{font-size:15px;color:var(--mo);margin-top:2px}
 .ngay{margin-bottom:10px;position:relative;overflow:hidden}
