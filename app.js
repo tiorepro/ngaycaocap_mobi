@@ -285,7 +285,8 @@
   var tenCu = document.title;
   function moIn(r) {
     var d = document.createElement('div'); d.id = 'xemin'; d.innerHTML = '<div class="tren"><button class="tron" id="in-dong" aria-label="Đóng">' + I('dong') + '</button><p>' + r.soNgay + ' ngày</p><button class="chinh" id="in-di" style="width:auto;min-height:46px;padding:0 20px;font-size:16px">In, lưu PDF</button></div><div class="chua"><div id="banin"></div></div>';
-    document.body.appendChild(d); $('#banin').innerHTML = new DOMParser().parseFromString(r.html, 'text/html').body.innerHTML; history.pushState({ in: 1 }, ''); document.body.style.overflow = 'hidden';
+    document.body.appendChild(d); var tl = new DOMParser().parseFromString(r.html, 'text/html'); $('#banin').innerHTML = tl.body.innerHTML;
+    Array.prototype.forEach.call(tl.querySelectorAll('style'), function (x) { if (x.textContent.indexOf('@bottom-right') > 0) d.appendChild(document.importNode(x, true)); });   // ấn nhỏ ở chân trang bản khách; đóng bản in thì mất theo history.pushState({ in: 1 }, ''); document.body.style.overflow = 'hidden';
     var z = function () { var b = $('#banin'); if (b) b.style.zoom = Math.min(1, ($('.chua').clientWidth - 16) / 794); }; z(); window.addEventListener('resize', z); d.bo = z;
     $('#in-dong').onclick = function () { history.back(); }; $('#in-di').onclick = function () { document.title = r.ten; window.print(); }; window.onafterprint = function () { document.title = tenCu; };
   }
